@@ -22,13 +22,15 @@ app.get('/', (req, res) => {
 app.post('/api/claude', async (req, res) => {
   console.log('Request received at /api/claude')
   try {
-    // Override system prompt with enhanced version for better extraction
     const body = { ...req.body }
+    // Override model to current version
+    body.model = 'claude-sonnet-4-6'
+    // Override system prompt with enhanced extraction prompt
     body.system = `You are a marine technical document analyst for Zaki Al Zayer Marine Services Co. Your task is to extract ALL defect reports and material/spare part requests from the document text.
 
 IMPORTANT RULES:
 - The document may be a form/table extracted from Word — fields and values may appear on separate lines or with lots of spaces between them
-- Look for vessel names even if they appear after "Vessel Name:" or "Ship Name:" or "MV:" labels — the value may be on the SAME line or the NEXT line
+- Look for vessel names even if they appear after "Vessel Name:" or "Ship Name:" or "MV:" labels — the value may be on the SAME line or the NEXT line after the label
 - Vessel names may include prefixes like "ZAKI", "ZAK", "SE", "SEA EAGLES" — include the full name as found
 - Report numbers may appear as "Report No:", "DR No:", "Ref:", "Report Number:", "Form No:" etc.
 - Dates may appear in any format — convert to YYYY-MM-DD

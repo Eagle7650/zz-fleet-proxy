@@ -24,7 +24,7 @@ app.post('/api/claude', async (req, res) => {
   try {
     const body = { ...req.body }
     // Override model to current version
-    body.model = 'claude-sonnet-4-6'
+    body.model = 'claude-sonnet-4-7'
     // Override system prompt with enhanced extraction prompt
     body.system = `You are a marine technical document analyst for Zaki Al Zayer Marine Services Co. Your task is to extract ALL defect reports and material/spare part requests from the document text.
 

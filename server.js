@@ -60,11 +60,18 @@ function requireAdmin(req, res, next) {
 
 // ── App ──────────────────────────────────────────────────────────────────────
 const app = express()
-const ORIGINS = (process.env.ALLOWED_ORIGIN || 'https://fleet-tracker.pages.dev').split(',').map(s => s.trim())
-app.use(cors({
+// Sites allowed to call this proxy. The tracker address is always allowed;
+// ALLOWED_ORIGIN (optional, comma separated) can ADD more. Security does not depend on this
+// list: every call needs a signed-in token.
+const ORIGINS = [...new Set(['https://fleet-tracker.pages.dev', ...(process.env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean)])]
+const corsOpts = {
   origin: (o, cb) => cb(null, !o || ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+\.fleet-tracker\.pages\.dev$/.test(o) || /^http:\/\/localhost(:\d+)?$/.test(o)),
-  allowedHeaders: ['Content-Type', 'Authorization']
-}))
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  optionsSuccessStatus: 204
+}
+app.use(cors(corsOpts))
+app.options('*', cors(corsOpts))
 app.use(express.json({ limit: '25mb' }))
 
 app.get('/', (req, res) => res.json({ status: 'Fleet Tracker Proxy running', secured: true }))
